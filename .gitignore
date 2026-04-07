@@ -11,6 +11,7 @@ planillas_generadas/
 
 .env
 .env.*
+!.env.example
 
 *.log
 
