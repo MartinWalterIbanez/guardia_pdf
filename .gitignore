@@ -1,0 +1,23 @@
+venv/
+__pycache__/
+*.pyc
+
+guardia.db
+guardia_espejo.db
+mini_test.db
+
+salidas/
+planillas_generadas/
+
+.env
+.env.*
+
+*.log
+
+*_columnas.csv
+*_relaciones.csv
+COLUMNS_*.csv
+
+Print ER diagram*.pdf
+planillas_guardia_consolidado.pdf
+SIntegralH - SIntegralH - dbo.png

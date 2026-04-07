@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planillas de Guardia</title>
+  <style>
+    :root {
+      --bg: #f3efe4;
+      --panel: #fffdf8;
+      --ink: #162118;
+      --muted: #677164;
+      --line: #d7cfbd;
+      --accent: #1e6b4b;
+      --accent-2: #c98e28;
+      --soft: #e8efe7;
+      --danger: #8c3c2b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(201,142,40,.12), transparent 24%),
+        radial-gradient(circle at right, rgba(30,107,75,.11), transparent 28%),
+        var(--bg);
+    }
+    .wrap {
+      max-width: 1450px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+    .hero {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 22px;
+      justify-items: center;
+      text-align: center;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: .95;
+      letter-spacing: -.04em;
+      max-width: 24ch;
+      width: 100%;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 70ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .panel {
+      background: color-mix(in srgb, var(--panel) 92%, white 8%);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 18px 48px rgba(22, 33, 24, 0.08);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 18px 20px 10px;
+      border-bottom: 1px solid rgba(215, 207, 189, .7);
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: .01em;
+    }
+    .panel-body {
+      padding: 18px 20px 20px;
+    }
+    .filters {
+      display: grid;
+      gap: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font: inherit;
+    }
+    .actions, .inline-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform .18s ease, opacity .18s ease, box-shadow .18s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    .primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(30,107,75,.24);
+    }
+    .secondary {
+      background: var(--soft);
+      color: var(--ink);
+    }
+    .warm {
+      background: var(--accent-2);
+      color: #fff;
+    }
+    .ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .status {
+      min-height: 22px;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+    .status.error { color: var(--danger); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat {
+      padding: 14px;
+      background: #faf7ef;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.3rem;
+    }
+    .stat span {
+      color: var(--muted);
+      font-size: .82rem;
+    }
+    .results-wrap {
+      display: grid;
+      gap: 14px;
+    }
+    .table-scroll {
+      overflow: auto;
+      max-height: 460px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fffcf6;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 940px;
+    }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(215, 207, 189, .65);
+      text-align: left;
+      vertical-align: top;
+      font-size: .93rem;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f5efdf;
+      font-size: .82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    tr:hover td {
+      background: rgba(30,107,75,.04);
+    }
+    .preview-box {
+      height: 760px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #f9f3e4, #efe6d0);
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: white;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: .88rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f6f1e4;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .84rem;
+    }
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+      .preview-box { height: 560px; }
+    }
+    @media (max-width: 700px) {
+      .wrap { padding: 16px; }
+      .grid-2, .stats { grid-template-columns: 1fr; }
+      .inline-actions, .actions { flex-direction: column; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="pill">Base espejo local · vista previa antes de imprimir</span>
+      <h1>Planillas de atencion en guardia</h1>
+      <p>Buscá por intervalo de fechas o por DNI, revisá las atenciones encontradas y abrí una vista preliminar PDF antes de mandar a imprimir una sola planilla o un lote completo.</p>
+    </section>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Busqueda</h2>
+        </div>
+        <div class="panel-body">
+          <form id="search-form" class="filters">
+            <div class="grid-2">
+              <label>
+                Desde
+                <input type="date" id="desde" name="desde">
+              </label>
+              <label>
+                Hasta
+                <input type="date" id="hasta" name="hasta">
+              </label>
+            </div>
+
+            <label>
+              DNI del paciente
+              <input type="text" id="dni" name="dni" inputmode="numeric" placeholder="Ej: 30080321">
+            </label>
+
+            <div class="actions">
+              <button class="primary" type="submit">Buscar atenciones</button>
+              <button class="ghost" type="button" id="clear-btn">Limpiar filtros</button>
+            </div>
+
+            <div id="status" class="status"></div>
+
+            <div class="stats">
+              <div class="stat">
+                <strong id="count-results">0</strong>
+                <span>atenciones</span>
+              </div>
+              <div class="stat">
+                <strong id="count-selected">0</strong>
+                <span>seleccionadas</span>
+              </div>
+              <div class="stat">
+                <strong id="count-preview">0</strong>
+                <span>en vista previa</span>
+              </div>
+            </div>
+
+            <p class="hint">Sugerencia: podés buscar solo por DNI, solo por fechas, o combinar ambos filtros.</p>
+          </form>
+        </div>
+      </div>
+
+      <div class="results-wrap">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Resultados</h2>
+          </div>
+          <div class="panel-body">
+            <div class="inline-actions">
+              <button class="secondary" type="button" id="select-all-btn">Seleccionar visibles</button>
+              <button class="secondary" type="button" id="clear-selection-btn">Limpiar seleccion</button>
+              <button class="warm" type="button" id="preview-btn">Vista previa seleccion</button>
+              <button class="primary" type="button" id="print-btn">Generar PDF anidado</button>
+            </div>
+            <p class="hint">La vista previa y la impresión usan el mismo PDF anidado: si elegís varias atenciones, vas a ver un solo PDF con todas las planillas, una detrás de la otra.</p>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="select-all-check" title="Seleccionar todo"></th>
+                  <th>Atencion</th>
+                  <th>Fecha</th>
+                  <th>Paciente</th>
+                  <th>DNI</th>
+                  <th>HC</th>
+                  <th>Motivo</th>
+                  <th>Diagnostico</th>
+                </tr>
+              </thead>
+              <tbody id="results-body">
+                <tr><td colspan="8" class="hint">Todavia no hay busqueda cargada.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Vista previa</h2>
+          </div>
+          <div class="panel-body">
+            <p class="hint" id="preview-label">Seleccioná una atención y usá “Vista previa seleccion”.</p>
+          </div>
+          <div class="preview-box">
+            <iframe id="preview-frame" title="Vista previa PDF"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById('search-form');
+    const statusEl = document.getElementById('status');
+    const bodyEl = document.getElementById('results-body');
+    const previewFrame = document.getElementById('preview-frame');
+    const previewLabel = document.getElementById('preview-label');
+    const countResults = document.getElementById('count-results');
+    const countSelected = document.getElementById('count-selected');
+    const countPreview = document.getElementById('count-preview');
+    const clearBtn = document.getElementById('clear-btn');
+    const selectAllBtn = document.getElementById('select-all-btn');
+    const clearSelectionBtn = document.getElementById('clear-selection-btn');
+    const previewBtn = document.getElementById('preview-btn');
+    const printBtn = document.getElementById('print-btn');
+    const selectAllCheck = document.getElementById('select-all-check');
+
+    let currentRows = [];
+
+    function setStatus(message, isError = false) {
+      statusEl.textContent = message || '';
+      statusEl.classList.toggle('error', Boolean(isError));
+    }
+
+    function selectedIds() {
+      return Array.from(document.querySelectorAll('.result-check:checked')).map(el => Number(el.value));
+    }
+
+    function updateSelectedCount() {
+      const checks = Array.from(document.querySelectorAll('.result-check'));
+      const checked = checks.filter(check => check.checked);
+      countSelected.textContent = checked.length;
+
+      if (!checks.length) {
+        selectAllCheck.checked = false;
+        selectAllCheck.indeterminate = false;
+        return;
+      }
+
+      selectAllCheck.checked = checked.length === checks.length;
+      selectAllCheck.indeterminate = checked.length > 0 && checked.length < checks.length;
+    }
+
+    function renderRows(rows) {
+      currentRows = rows;
+      countResults.textContent = rows.length;
+      updateSelectedCount();
+      countPreview.textContent = previewFrame.src ? '1' : '0';
+
+      if (!rows.length) {
+        bodyEl.innerHTML = '<tr><td colspan="8" class="hint">No se encontraron atenciones con esos filtros.</td></tr>';
+        return;
+      }
+
+      bodyEl.innerHTML = rows.map(row => `
+        <tr>
+          <td><input class="result-check" type="checkbox" value="${row.atencion_id}"></td>
+          <td>${row.atencion_id}</td>
+          <td>${row.fecha || ''} ${row.hora_ingreso || ''}</td>
+          <td>${row.apellido_nombre || ''}</td>
+          <td>${row.dni || ''}</td>
+          <td>${row.historia_clinica || ''}</td>
+          <td>${row.motivo_consulta || ''}</td>
+          <td>${row.diagnostico_egreso || ''}</td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.result-check').forEach(check => {
+        check.addEventListener('change', updateSelectedCount);
+      });
+
+      updateSelectedCount();
+    }
+
+    async function buscar(event) {
+      if (event) event.preventDefault();
+
+      const params = new URLSearchParams();
+      const desde = document.getElementById('desde').value;
+      const hasta = document.getElementById('hasta').value;
+      const dni = document.getElementById('dni').value.trim();
+
+      if (desde) params.set('desde', desde);
+      if (hasta) params.set('hasta', hasta);
+      if (dni) params.set('dni', dni);
+
+      setStatus('Buscando atenciones...');
+
+      try {
+        const response = await fetch(`/api/buscar?${params.toString()}`);
+        if (!response.ok) throw new Error('No se pudo consultar la base espejo.');
+        const data = await response.json();
+        renderRows(data.items || []);
+        setStatus(`Busqueda completada. ${data.total} atenciones encontradas.`);
+      } catch (error) {
+        renderRows([]);
+        setStatus(error.message, true);
+      }
+    }
+
+    function abrirPreview(ids) {
+      if (!ids.length) {
+        setStatus('Elegí al menos una atención para la vista previa.', true);
+        return;
+      }
+      const params = new URLSearchParams();
+      ids.forEach(id => params.append('atencion_id', id));
+      const url = `/api/planillas/imprimir?${params.toString()}`;
+      previewFrame.src = url;
+      previewLabel.textContent = `Vista previa de ${ids.length} planilla(s) en un PDF anidado.`;
+      countPreview.textContent = String(ids.length);
+      setStatus(`Vista previa cargada con ${ids.length} planilla(s) en un solo PDF anidado.`);
+    }
+
+    function abrirImpresion(ids) {
+      if (!ids.length) {
+        setStatus('Seleccioná una o más atenciones para imprimir.', true);
+        return;
+      }
+      const params = new URLSearchParams();
+      ids.forEach(id => params.append('atencion_id', id));
+      window.open(`/api/planillas/imprimir?${params.toString()}`, '_blank');
+      setStatus(`Se abrió 1 PDF anidado con ${ids.length} planilla(s), listo para imprimir.`);
+    }
+
+    form.addEventListener('submit', buscar);
+    clearBtn.addEventListener('click', () => {
+      form.reset();
+      renderRows([]);
+      previewFrame.src = '';
+      previewLabel.textContent = 'Seleccioná una atención y usá “Vista previa seleccion”.';
+      countPreview.textContent = '0';
+      setStatus('');
+    });
+    selectAllBtn.addEventListener('click', () => {
+      document.querySelectorAll('.result-check').forEach(check => { check.checked = true; });
+      updateSelectedCount();
+    });
+    clearSelectionBtn.addEventListener('click', () => {
+      document.querySelectorAll('.result-check').forEach(check => { check.checked = false; });
+      updateSelectedCount();
+    });
+    selectAllCheck.addEventListener('change', () => {
+      document.querySelectorAll('.result-check').forEach(check => {
+        check.checked = selectAllCheck.checked;
+      });
+      updateSelectedCount();
+    });
+    previewBtn.addEventListener('click', () => abrirPreview(selectedIds()));
+    printBtn.addEventListener('click', () => abrirImpresion(selectedIds()));
+  </script>
+</body>
+</html>
